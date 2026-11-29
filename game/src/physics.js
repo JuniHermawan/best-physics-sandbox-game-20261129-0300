@@ -3,6 +3,8 @@
 // resolve their collisions, and satisfy joints (ropes, springs, rods).
 // No external library: every vector, shape test and impulse is below.
 
+import { WORLD } from './config.js';
+
 export function vec(x = 0, y = 0) { return { x, y }; }
 export function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
 export function rand(seedRef) {
@@ -193,31 +195,42 @@ function collidePolyPoly(a, b) {
       ax /= len; ay /= len;
       const pa = projectPoly(a, ax, ay), pb = projectPoly(b, ax, ay);
       const overlap = Math.min(pa.hi, pb.hi) - Math.max(pa.lo, pb.lo);
-      if (overlap <= 0) return null;
+      if (overlap <= 0) return [];
       if (overlap < minOverlap) { minOverlap = overlap; bestAxis = { x: ax, y: ay }; }
     }
   }
   // Face the axis from a toward b.
   const dx = b.x - a.x, dy = b.y - a.y;
   if (bestAxis.x * dx + bestAxis.y * dy < 0) { bestAxis.x *= -1; bestAxis.y *= -1; }
-  // Contact point: midpoint of the deepest vertices of b inside a.
-  let cx = 0, cy = 0, n = 0;
-  for (const v of b.worldVerts) {
-    cx += v.x; cy += v.y; n++;
+  // Two contact points, one on each body's deepest vertex along the axis:
+  // a single centroid point lets long thin bodies pivot around it, but a
+  // pair of points on the contact faces holds a plank level on its piers.
+  const deepestB = b.worldVerts.reduce((m, v) =>
+    (v.x * bestAxis.x + v.y * bestAxis.y) < (m.x * bestAxis.x + m.y * bestAxis.y) ? v : m);
+  const deepestA = a.worldVerts.reduce((m, v) =>
+    (v.x * bestAxis.x + v.y * bestAxis.y) > (m.x * bestAxis.x + m.y * bestAxis.y) ? v : m);
+  const contacts = [new Contact(a, b, deepestB.x, deepestB.y, bestAxis.x, bestAxis.y, minOverlap)];
+  if (Math.hypot(deepestA.x - deepestB.x, deepestA.y - deepestB.y) > 4) {
+    contacts.push(new Contact(a, b, deepestA.x, deepestA.y, bestAxis.x, bestAxis.y, minOverlap));
   }
-  cx /= n; cy /= n;
-  return new Contact(a, b, cx, cy, bestAxis.x, bestAxis.y, minOverlap);
+  return contacts;
 }
 
 function findContact(a, b) {
-  if (a.shape === 'circle' && b.shape === 'circle') return collideCircleCircle(a, b);
+  if (a.shape === 'circle' && b.shape === 'circle') {
+    const c = collideCircleCircle(a, b);
+    return c ? [c] : [];
+  }
   if (a.shape === 'circle' && b.shape === 'poly') {
     const c = collideCirclePoly(a, b);
-    if (!c) return null;
+    if (!c) return [];
     // collideCirclePoly returns (poly, circle); flip so a stays first.
-    return new Contact(a, b, c.px, c.py, -c.nx, -c.ny, c.penetration);
+    return [new Contact(a, b, c.px, c.py, -c.nx, -c.ny, c.penetration)];
   }
-  if (a.shape === 'poly' && b.shape === 'circle') return collideCirclePoly(b, a);
+  if (a.shape === 'poly' && b.shape === 'circle') {
+    const c = collideCirclePoly(b, a);
+    return c ? [c] : [];
+  }
   return collidePolyPoly(a, b);
 }
 
@@ -276,8 +289,10 @@ function solveJoint(j) {
   if (total === 0) return 0;
   const corr = stretch * k;
   const impulse = corr / total;
-  // Breakable check: force estimate from the correction asked of the joint.
-  if (j.breakable && Math.abs(impulse) * j.a.mass > j.breakForce) {
+  // Breakable check: force estimate from the correction asked of the joint,
+  // using the lighter body's mass (a static anchor's mass is infinite).
+  const movingMass = Math.min(j.a.mass, j.b ? j.b.mass : j.a.mass);
+  if (j.breakable && Math.abs(impulse) * movingMass > j.breakForce) {
     j.broken = true;
     return impulse;
   }
@@ -285,6 +300,25 @@ function solveJoint(j) {
   if (j.b) { j.b.x -= nx * impulse * invB; j.b.y -= ny * impulse * invB; }
   j.a.updateWorldVerts();
   if (j.b) j.b.updateWorldVerts();
+
+  // Velocity constraint: a positional fix alone lets a body keep gaining
+  // speed along the joint (it hangs in mid-air, accelerating forever, until
+  // the rope snaps). Cancel the relative velocity along the joint axis so a
+  // rope behaves like a pendulum string: gravity's radial part is removed
+  // and only the tangential swing survives.
+  const va = j.a.pointVelocity(pa.x, pa.y);
+  const vb = j.b ? j.b.pointVelocity(pb.x, pb.y) : { x: 0, y: 0 };
+  const vn = (vb.x - va.x) * nx + (vb.y - va.y) * ny;
+  const taut = stretch > -2; // within a couple of px of its rest length
+  let damp = 0;
+  if (j.type === 'rod') damp = 1;
+  else if (j.type === 'rope') damp = taut && vn > 0 ? 1 : 0;
+  else if (j.type === 'spring') damp = 0.3;
+  if (damp > 0 && total > 0) {
+    const lambda = (-vn * damp) / total;
+    j.a.applyImpulse(-lambda * nx, -lambda * ny, pa.x, pa.y);
+    if (j.b) j.b.applyImpulse(lambda * nx, lambda * ny, pb.x, pb.y);
+  }
   return impulse;
 }
 
@@ -307,6 +341,25 @@ export class Engine {
     this.joints = this.joints.filter((j) => j.a !== body && j.b !== body);
   }
 
+  // Broad phase + narrow phase: every overlapping pair, once.
+  findContacts() {
+    const contacts = [];
+    const bs = this.bodies;
+    for (let i = 0; i < bs.length; i++) {
+      const a = bs[i];
+      if (a.dead) continue;
+      for (let k = i + 1; k < bs.length; k++) {
+        const b = bs[k];
+        if (b.dead || (a.isStatic && b.isStatic)) continue;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const rr = a.r + b.r;
+        if (dx * dx + dy * dy > rr * rr) continue;
+        contacts.push(...findContact(a, b));
+      }
+    }
+    return contacts;
+  }
+
   step(dt) {
     const g = this.gravityY, gx = this.gravityX;
     const wind = this.wind;
@@ -324,24 +377,12 @@ export class Engine {
       b.angle += b.angVel * dt;
       b.updateWorldVerts();
     }
-    // Broad phase: naive pairs are fine under ~200 bodies.
-    const contacts = [];
-    const bs = this.bodies;
-    for (let i = 0; i < bs.length; i++) {
-      const a = bs[i];
-      if (a.dead) continue;
-      for (let k = i + 1; k < bs.length; k++) {
-        const b = bs[k];
-        if (b.dead || (a.isStatic && b.isStatic)) continue;
-        const dx = b.x - a.x, dy = b.y - a.y;
-        const rr = a.r + b.r;
-        if (dx * dx + dy * dy > rr * rr) continue;
-        const c = findContact(a, b);
-        if (c) contacts.push(c);
-      }
-    }
+    // Sequential impulses: contacts are re-found every pass, so the
+    // positional correction always works on the current penetration and
+    // converges instead of shoving bodies apart ten times over.
     let loudest = 0, lx = 0, ly = 0;
     for (let it = 0; it < WORLD.solverIterations; it++) {
+      const contacts = this.findContacts();
       for (const c of contacts) {
         const imp = resolveContact(c, dt);
         if (imp > loudest) { loudest = imp; lx = c.px; ly = c.py; }

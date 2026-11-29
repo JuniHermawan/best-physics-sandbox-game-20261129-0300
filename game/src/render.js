@@ -198,6 +198,15 @@ export class Renderer {
       }
       return;
     }
+    if (b.isStatic && b.material === 'metal') {
+      // Crane masts and arms: dark steel, not a white pillar.
+      ctx.fillStyle = '#4a5568';
+      ctx.fill();
+      ctx.strokeStyle = '#2c3440'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#6b7a90';
+      ctx.fillRect(vs[0].x + 3, vs[0].y, Math.max(2, vs[1].x - vs[0].x - 6), 4);
+      return;
+    }
     const w = vs[1].x - vs[0].x, h = vs[2].y - vs[1].y;
     const g = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
     g.addColorStop(0, mat.light); g.addColorStop(0.5, mat.fill); g.addColorStop(1, mat.dark);

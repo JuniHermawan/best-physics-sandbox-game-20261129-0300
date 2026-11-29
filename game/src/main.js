@@ -350,6 +350,7 @@ function escapeHtml(s) {
 
 // Boot the game, then let shots.js take over if a ?shot= is present.
 const game = new Game();
+window.__tumbleworks = game; // debug/play-test handle: the live game instance
 game.selectPart('beam');
 game.start();
 runShot(game);

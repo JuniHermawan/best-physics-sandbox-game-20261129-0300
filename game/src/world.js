@@ -185,6 +185,12 @@ export class World {
     const pitFloor = makeBox(640, WORLD.groundY + 130, 420, 40, 0,
       { isStatic: true, material: 'stone', restitution: 0.1, friction: 0.8, density: 1 });
     this.engine.addBody(left); this.engine.addBody(right); this.engine.addBody(pitFloor);
+    // Two stone piers rise out of the pit: a plank bridge rests on them.
+    const pier1 = makeBox(580, WORLD.groundY + 55, 30, 110, 0,
+      { isStatic: true, material: 'stone', restitution: 0.1, friction: 0.8, density: 1 });
+    const pier2 = makeBox(730, WORLD.groundY + 55, 30, 110, 0,
+      { isStatic: true, material: 'stone', restitution: 0.1, friction: 0.8, density: 1 });
+    this.engine.addBody(pier1); this.engine.addBody(pier2);
     this.addTargetZone(1080, WORLD.groundY - 60, 150, 60, 'TARGET');
     const mat = MATERIALS.metal;
     const ball = makeCircle(120, WORLD.groundY - 40, 22,
@@ -209,7 +215,7 @@ export class World {
     this.engine.addBody(leg1); this.engine.addBody(leg2);
     // Tower: 3-2-1 crates.
     const mat = MATERIALS.stone;
-    const base = { material: 'stone', density: mat.density, restitution: 0.05, friction: 0.7 };
+    const base = { material: 'stone', density: mat.density, restitution: 0.05, friction: 0.45 };
     const rows = [[546, 3], [502, 2], [458, 1]]; // [centre-y, crate count]
     for (const [y, count] of rows) {
       for (let i = 0; i < count; i++) {
@@ -220,22 +226,23 @@ export class World {
       }
     }
     // Crane arm + wrecking ball on a breakable rope, hanging above the tower.
-    const arm = makeBox(800, 120, 340, 18, 0,
+    // The post stands left of the ball's swing path so it never blocks it.
+    const arm = makeBox(680, 120, 400, 18, 0,
       { isStatic: true, material: 'metal', restitution: 0.1, friction: 0.4, density: 1 });
     this.engine.addBody(arm);
-    const post = makeBox(640, 380, 22, 520, 0,
+    const post = makeBox(480, 380, 22, 520, 0,
       { isStatic: true, material: 'metal', restitution: 0.1, friction: 0.4, density: 1 });
     this.engine.addBody(post);
     const ballMat = MATERIALS.metal;
-    const wreck = makeCircle(880, 420, 34,
-      { material: 'metal', density: ballMat.density * 1.4, restitution: 0.2, friction: 0.3, label: 'wrecking-ball' });
+    const wreck = makeCircle(620, 280, 34,
+      { material: 'metal', density: ballMat.density * 2.2, restitution: 0.2, friction: 0.3, label: 'wrecking-ball' });
     this.engine.addBody(wreck);
     const anchor = new Body({ shape: 'circle', x: 880, y: 120, r: 2, isStatic: true });
     this.engine.addBody(anchor);
     const rope = new Joint(anchor, wreck, 0, 0, 0, 0, 'rope',
-      { restLength: 300, stiffness: 0.95, breakable: true, breakForce: 9000 });
+      { restLength: 340, stiffness: 0.95, breakable: true, breakForce: 9000 });
     this.engine.addJoint(rope);
-    wreck.vx = 380; // give the ball a starting swing
+    wreck.vx = 750; // a running start: the ball drops into a full swing through the tower
     this.payload = wreck;
   }
 
@@ -307,9 +314,10 @@ export class World {
         }
       }
     } else if (this.levelId === 'topple') {
-      const onPlatform = this.towerCrates.filter((c) =>
-        !c.dead && c.y < WORLD.groundY - 40 && c.x > 680 && c.x < 1080);
-      if (this.towerCrates.length > 0 && onPlatform.length === 0) this.win();
+      // Win when the tower is flat: no crate is still stacked above the
+      // platform's first row (a crate resting on the platform sits at y ~546).
+      const stacked = this.towerCrates.filter((c) => !c.dead && c.y < 520);
+      if (this.towerCrates.length > 0 && stacked.length === 0) this.win();
     }
   }
 

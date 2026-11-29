@@ -50,9 +50,9 @@ export const LEVELS = [
   {
     id: 'topple',
     name: '2 · Topple the Tower',
-    blurb: 'Swing the wrecking ball and knock the whole tower off its platform.',
+    blurb: 'Swing the wrecking ball and flatten the tower — no crate left stacked on another.',
     par: 1,
-    goalText: 'Knock every crate off the platform',
+    goalText: 'Flatten the tower: no crate left stacked',
   },
   {
     id: 'launch',

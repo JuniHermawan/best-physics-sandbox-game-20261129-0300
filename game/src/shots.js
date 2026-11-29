@@ -27,13 +27,13 @@ export function runShot(game) {
       game.loadLevel(0);
       buildDemoBridge(game);
       game.setMode('play');
-      stepWorld(game, 1.6); // bridge built, balls mid-roll, structure in motion
+      stepWorld(game, 2.2); // bridge built, balls mid-roll, structure in motion
       game.running = true;
     } else if (shot === 'collapse') {
       game.loadLevel(1);
       buildCollapseScene(game);
       game.setMode('play');
-      stepWorld(game, 2.2); // wrecking ball swung through, tower mid-topple
+      stepWorld(game, 1.5); // wrecking ball swung through, tower mid-topple
       game.running = true;
     } else if (shot === 'build') {
       game.loadLevel(0);

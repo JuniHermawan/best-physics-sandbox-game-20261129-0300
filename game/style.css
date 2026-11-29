@@ -3,11 +3,11 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: #101623; color: #e8ecf3;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-#app { max-width: 1320px; margin: 0 auto; padding: 10px 16px 20px; }
+#app { max-width: 1200px; margin: 0 auto; padding: 8px 16px 16px; }
 
 #topbar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 10px; }
-.logo { font-size: 26px; font-weight: 800; letter-spacing: 0.5px; }
+.logo { font-size: 23px; font-weight: 800; letter-spacing: 0.5px; }
 .mode-badge { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
 .mode-badge.build { background: #2f6fed; color: #fff; }
 .mode-badge.play { background: #2fae5f; color: #fff; }
@@ -20,24 +20,24 @@ html, body { margin: 0; padding: 0; background: #101623; color: #e8ecf3;
 
 #stats { margin-left: auto; display: flex; gap: 14px; font-size: 13px; color: #9fb0c9; }
 
-#level-info { margin: 10px 0 8px; }
-#level-info h1 { margin: 0; font-size: 22px; }
-#level-info p { margin: 2px 0; color: #b9c4d6; font-size: 14px; }
+#level-info { margin: 6px 0 6px; }
+#level-info h1 { margin: 0; font-size: 19px; }
+#level-info p { margin: 1px 0; color: #b9c4d6; font-size: 13px; }
 #goal-line { color: #8aff9e !important; font-weight: 600; }
 
-#toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+#toolbar { display: flex; gap: 7px; flex-wrap: wrap; margin: 6px 0; }
 #toolbar.dimmed { opacity: 0.45; }
-.tool-btn { display: flex; flex-direction: column; align-items: center; gap: 2px;
-  min-width: 96px; padding: 9px 8px; background: #1c2536; color: #e8ecf3;
+.tool-btn { display: flex; flex-direction: column; align-items: center; gap: 1px;
+  min-width: 88px; padding: 6px 6px; background: #1c2536; color: #e8ecf3;
   border: 2px solid #33415c; border-radius: 10px; cursor: pointer; font-size: 13px; }
 .tool-btn:hover { border-color: #5b7bb8; }
 .tool-btn.active { border-color: #ffc857; background: #2a3550; }
-.tool-icon { font-size: 22px; line-height: 1; }
+.tool-icon { font-size: 18px; line-height: 1; }
 .tool-cost { font-size: 11px; color: #9fb0c9; }
 
-#controls { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+#controls { display: flex; gap: 7px; flex-wrap: wrap; margin: 6px 0; }
 .ctl { background: #1c2536; color: #e8ecf3; border: 1px solid #33415c;
-  border-radius: 8px; padding: 8px 13px; font-size: 13px; cursor: pointer; }
+  border-radius: 8px; padding: 6px 11px; font-size: 13px; cursor: pointer; }
 .ctl:hover { border-color: #5b7bb8; }
 .ctl.primary { background: #2fae5f; border-color: #2fae5f; color: #fff; font-weight: 700; }
 .ctl.active { background: #8a5c28; border-color: #ffc857; }
