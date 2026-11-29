@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tumbleworks — 2D Physics Sandbox</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <span class="logo">🧱 Tumbleworks</span>
+      <span id="mode-badge" class="mode-badge build">BUILD</span>
+    </div>
+    <div id="level-bar" role="tablist" aria-label="Levels"></div>
+    <div id="stats">
+      <span id="stat-parts">Parts: 0</span>
+      <span id="stat-bodies">Bodies: 0</span>
+      <span id="stat-fps">FPS: 60</span>
+    </div>
+  </header>
+
+  <div id="level-info">
+    <h1 id="level-title">Bridge the Gap</h1>
+    <p id="level-blurb"></p>
+    <p id="goal-line"></p>
+  </div>
+
+  <div id="toolbar" aria-label="Build parts"></div>
+
+  <div id="controls">
+    <button id="btn-run" class="ctl primary">▶ Run (Space)</button>
+    <button id="btn-mode" class="ctl">🔨 Build mode</button>
+    <button id="btn-gravity" class="ctl">⬇ Gravity: DOWN</button>
+    <button id="btn-wind" class="ctl">💨 Wind gust</button>
+    <button id="btn-slowmo" class="ctl">🐢 Slow-mo</button>
+    <button id="btn-clear" class="ctl">🧹 Clear my parts</button>
+    <button id="btn-reset" class="ctl">↺ Reset level</button>
+    <button id="btn-sound" class="ctl">🔊 Sound on</button>
+    <button id="btn-help" class="ctl">❓ Help</button>
+  </div>
+
+  <div id="stage">
+    <canvas id="game-canvas" width="1280" height="720"></canvas>
+    <div id="hint">Drag to set length &amp; angle</div>
+
+    <div id="results-panel" class="hidden">
+      <h2 id="results-title">🎉 Goal reached!</h2>
+      <div id="results-body"></div>
+      <div class="results-actions">
+        <button id="btn-next-level" class="ctl primary">Next level →</button>
+        <button id="btn-keep-building" class="ctl">Keep building</button>
+        <button id="btn-close-results" class="ctl">Close</button>
+      </div>
+    </div>
+
+    <div id="help-panel" class="hidden">
+      <h2>How to play</h2>
+      <ul>
+        <li><strong>Build:</strong> pick a part in the toolbar, then click or drag on the canvas to place it. Drag a beam or plank to set its length and angle.</li>
+        <li><strong>Rope / Spring:</strong> drag from one body to another (or to empty air for an anchor).</li>
+        <li><strong>Rotate:</strong> press R to rotate the ghost 15°. <strong>Delete:</strong> right-click a part, or hover it and press Delete.</li>
+        <li><strong>Play:</strong> press Space or Run — the simulation runs. Drag bodies in Play mode to fling them.</li>
+        <li><strong>G</strong> flips gravity, <strong>W</strong> fires a wind gust, <strong>B</strong> switches Build/Play, <strong>1–8</strong> pick parts.</li>
+        <li>Ropes snap under heavy load. Explosives blow 1.2s after you press Run. Bridges can — and will — break. Improve them.</li>
+      </ul>
+      <button id="btn-close-help" class="ctl" onclick="document.getElementById('help-panel').classList.add('hidden')">Close</button>
+    </div>
+  </div>
+
+  <footer>
+    <span>Tumbleworks — an original 2D physics sandbox. Build, break, rebuild.</span>
+    <span>Parts combine, joints snap, gravity flips. No goal is the only wrong answer.</span>
+  </footer>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

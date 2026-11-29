@@ -1,0 +1,63 @@
+/* Tumbleworks — page chrome around the canvas. Dark workshop theme, big
+   readable toolbar buttons: the screenshots must read at a glance. */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #101623; color: #e8ecf3;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+#app { max-width: 1320px; margin: 0 auto; padding: 10px 16px 20px; }
+
+#topbar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.logo { font-size: 26px; font-weight: 800; letter-spacing: 0.5px; }
+.mode-badge { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+.mode-badge.build { background: #2f6fed; color: #fff; }
+.mode-badge.play { background: #2fae5f; color: #fff; }
+
+#level-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.level-btn { background: #1c2536; color: #cdd6e4; border: 1px solid #33415c;
+  border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
+.level-btn:hover { border-color: #5b7bb8; }
+.level-btn.active { background: #2f6fed; color: #fff; border-color: #2f6fed; }
+
+#stats { margin-left: auto; display: flex; gap: 14px; font-size: 13px; color: #9fb0c9; }
+
+#level-info { margin: 10px 0 8px; }
+#level-info h1 { margin: 0; font-size: 22px; }
+#level-info p { margin: 2px 0; color: #b9c4d6; font-size: 14px; }
+#goal-line { color: #8aff9e !important; font-weight: 600; }
+
+#toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+#toolbar.dimmed { opacity: 0.45; }
+.tool-btn { display: flex; flex-direction: column; align-items: center; gap: 2px;
+  min-width: 96px; padding: 9px 8px; background: #1c2536; color: #e8ecf3;
+  border: 2px solid #33415c; border-radius: 10px; cursor: pointer; font-size: 13px; }
+.tool-btn:hover { border-color: #5b7bb8; }
+.tool-btn.active { border-color: #ffc857; background: #2a3550; }
+.tool-icon { font-size: 22px; line-height: 1; }
+.tool-cost { font-size: 11px; color: #9fb0c9; }
+
+#controls { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.ctl { background: #1c2536; color: #e8ecf3; border: 1px solid #33415c;
+  border-radius: 8px; padding: 8px 13px; font-size: 13px; cursor: pointer; }
+.ctl:hover { border-color: #5b7bb8; }
+.ctl.primary { background: #2fae5f; border-color: #2fae5f; color: #fff; font-weight: 700; }
+.ctl.active { background: #8a5c28; border-color: #ffc857; }
+
+#stage { position: relative; }
+#game-canvas { display: block; width: 100%; height: auto; border-radius: 12px;
+  border: 1px solid #33415c; background: #1b2a4a; cursor: crosshair; }
+#hint { position: absolute; left: 14px; bottom: 12px; background: rgba(10, 16, 28, 0.75);
+  color: #dfe7f3; padding: 6px 12px; border-radius: 8px; font-size: 13px; pointer-events: none; }
+
+#results-panel, #help-panel { position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%); width: min(520px, 90%);
+  background: rgba(16, 22, 35, 0.96); border: 2px solid #2fae5f; border-radius: 14px;
+  padding: 20px 24px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6); z-index: 5; }
+#help-panel { border-color: #33415c; }
+#results-panel h2, #help-panel h2 { margin: 0 0 8px; font-size: 22px; }
+#results-body p { margin: 4px 0; font-size: 15px; }
+.results-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+#help-panel ul { margin: 8px 0 14px; padding-left: 20px; font-size: 14px; line-height: 1.55; }
+.hidden { display: none !important; }
+
+footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-top: 10px; color: #7d8ea9; font-size: 12px; }
